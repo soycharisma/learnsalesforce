@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailForge 2026 | Salesforce Platform Administrator Learning & Course Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sf: {
+              navy: '#032D60',
+              blue: '#0176D3',
+              sky: '#1B96FF',
+              cloud: '#EAF5FE',
+              teal: '#04844B',
+              amber: '#FE9339',
+              purple: '#5A1BA9',
+              darkBg: '#0B1221',
+              darkCard: '#131E32',
+              darkBorder: '#1E2D4A'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Minimal utility styles for 3D Flashcard flip & smooth transitions */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(1, 118, 211, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(1, 118, 211, 0.55);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-sf-darkBg dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal (Replaces confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-sf-blue hover:bg-sf-navy text-white transition shadow-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Enterprise Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-sf-darkCard/90 backdrop-blur-md border-b border-slate-200 dark:border-sf-darkBorder shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sf-sky via-sf-blue to-sf-navy flex items-center justify-center text-white shadow-md shadow-sf-blue/20">
+            <i class="fa-solid fa-cloud text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight text-sf-navy dark:text-white">TrailForge</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sf-cloud dark:bg-sf-blue/20 text-sf-blue dark:text-sf-sky border border-sf-blue/20">Plat-Admn-201 • 2026</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Salesforce Platform Administrator Learning &amp; Course Studio</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Tabs (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70" aria-label="Main Navigation">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-chart-pie"></i> Blueprint &amp; Progress
+          </button>
+          <button onclick="switchTab('curriculum')" data-tab="curriculum" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-book-open"></i> Study Modules
+          </button>
+          <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-stopwatch"></i> Practice Exam
+          </button>
+          <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-layer-group"></i> Flashcards
+          </button>
+          <button onclick="switchTab('builder')" data-tab="builder" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Course Builder
+          </button>
+        </nav>
+
+        <!-- Right Utility Actions -->
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold" title="Overall Exam Readiness">
+            <i class="fa-solid fa-award text-emerald-500"></i>
+            <span id="header-readiness">0% Ready</span>
+          </div>
+          <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Toggle Dark/Light Theme" aria-label="Toggle Dark/Light Theme">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile/Tablet Navigation Strip -->
+      <div class="flex lg:hidden overflow-x-auto gap-1.5 py-2.5 border-t border-slate-100 dark:border-slate-800 no-scrollbar">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-chart-pie"></i> Blueprint
+        </button>
+        <button onclick="switchTab('curriculum')" data-tab="curriculum" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-book-open"></i> Modules
+        </button>
+        <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-stopwatch"></i> Exam
+        </button>
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-layer-group"></i> Flashcards
+        </button>
+        <button onclick="switchTab('builder')" data-tab="builder" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Course Builder
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: DASHBOARD & 2026 EXAM BLUEPRINT TRACKER            -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="tab-view space-y-6">
+      <!-- Hero Exam Spec Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sf-navy via-[#063E80] to-sf-blue text-white p-6 sm:p-8 shadow-xl">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-sf-sky/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-10 bottom-0 w-48 h-48 rounded-full bg-white/5 blur-xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-certificate text-amber-300"></i>
+              Official 2026 Exam Guide Aligned • Plat-Admn-201
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+              Salesforce Certified Platform Administrator
+            </h1>
+            <p class="text-sky-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Master all 8 updated 2026 exam domains—including Flow Automation, Security Architecture, Data Management, and Agentforce AI &amp; Einstein Trust Layer—or customize your own academy curriculum in Course Builder.
+            </p>
+
+            <!-- Exam Specs Pills -->
+            <div class="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
+                <div class="text-xs text-sky-200 font-medium">Questions</div>
+                <div class="text-lg sm:text-xl font-extrabold mt-0.5">60 <span class="text-xs font-normal text-sky-200">+5 unscored</span></div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
+                <div class="text-xs text-sky-200 font-medium">Time Limit</div>
+                <div class="text-lg sm:text-xl font-extrabold mt-0.5">105 Mins</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
+                <div class="text-xs text-sky-200 font-medium">Passing Score</div>
+                <div class="text-lg sm:text-xl font-extrabold mt-0.5 text-emerald-300">68% <span class="text-xs font-normal text-sky-200">(41/60)</span></div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3">
+                <div class="text-xs text-sky-200 font-medium">Exam Domains</div>
+                <div class="text-lg sm:text-xl font-extrabold mt-0.5">8 Domains</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Readiness Gauge Card -->
+          <div class="lg:col-span-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex flex-col items-center text-center">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="10" />
+                <circle id="readiness-ring" cx="60" cy="60" r="50" fill="none" stroke="#34D399" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" class="transition-all duration-700" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="readiness-percent" class="text-3xl font-extrabold">0%</span>
+                <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Readiness</span>
+              </div>
+            </div>
+            <p id="readiness-status-text" class="text-xs text-sky-100 mt-3 font-medium">
+              Complete lessons, master flashcards, and score 68%+ on practice exams.
+            </p>
+            <div class="mt-4 flex gap-2 w-full">
+              <button onclick="switchTab('curriculum')" class="flex-1 py-2 px-3 rounded-xl bg-white text-sf-navy hover:bg-sky-50 font-bold text-xs transition shadow">
+                Start Studying
+              </button>
+              <button onclick="switchTab('exam')" class="flex-1 py-2 px-3 rounded-xl bg-sf-sky/30 hover:bg-sf-sky/40 border border-white/30 text-white font-bold text-xs transition">
+                Take Mock Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick KPI Summary Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-sf-blue flex items-center justify-center text-xl">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Study Modules</div>
+            <div id="kpi-lessons" class="text-xl font-extrabold text-slate-900 dark:text-white">0 / 0</div>
+            <div class="text-[11px] text-slate-400">Completed lessons</div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-clone"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Flashcards Mastered</div>
+            <div id="kpi-cards" class="text-xl font-extrabold text-slate-900 dark:text-white">0 / 0</div>
+            <div class="text-[11px] text-slate-400">Active recall deck</div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Best Exam Score</div>
+            <div id="kpi-exam" class="text-xl font-extrabold text-slate-900 dark:text-white">—</div>
+            <div class="text-[11px] text-slate-400">Target: 68% or higher</div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Question Bank</div>
+            <div id="kpi-questions" class="text-xl font-extrabold text-slate-900 dark:text-white">0 Items</div>
+            <div class="text-[11px] text-slate-400">Expandable in Builder</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Exam Domains Weight & Mastery Grid -->
+      <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">2026 Exam Outline &amp; Domain Weighting</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Click any domain to jump straight to its targeted study lessons and practice questions.</p>
+          </div>
+          <button onclick="resetProgressPrompt()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/50 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Study Progress
+          </button>
+        </div>
+
+        <!-- Stacked Horizontal Weight Bar -->
+        <div class="mb-6">
+          <div class="flex justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+            <span>Exam Blueprint Weight Distribution (100%)</span>
+            <span>Top 4 Domains = 62% of Exam</span>
+          </div>
+          <div id="weight-distribution-bar" class="h-4 w-full rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800 shadow-inner"></div>
+        </div>
+
+        <!-- 8 Domain Cards -->
+        <div id="domains-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: INTERACTIVE CURRICULUM & STUDY MODULES             -->
+    <!-- ========================================================= -->
+    <section id="view-curriculum" class="tab-view hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-5 shadow-sm">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">2026 Study Modules &amp; Trailhead Labs</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Review high-yield architecture concepts, follow hands-on org exercises, and save personal revision notes.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="curriculum-domain-filter" onchange="renderCurriculum()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sf-blue">
+            <option value="ALL">All 8 Exam Domains</option>
+          </select>
+          <button onclick="switchTab('builder')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sf-blue hover:bg-sf-navy text-white transition shadow-sm">
+            <i class="fa-solid fa-plus mr-1"></i> Add Custom Lesson
+          </button>
+        </div>
+      </div>
+
+      <div id="curriculum-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: PRACTICE EXAM SIMULATOR (STUDY & TIMED MODES)      -->
+    <!-- ========================================================= -->
+    <section id="view-exam" class="tab-view hidden space-y-6">
+      <!-- Exam Setup Lobby -->
+      <div id="exam-lobby" class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sf-cloud dark:bg-sf-blue/20 text-sf-blue dark:text-sf-sky mb-3">
+            <i class="fa-solid fa-shield-halved"></i> Scenario-Based 2026 Exam Engine
+          </span>
+          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Practice Exam Simulator</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Test your readiness against realistic Salesforce Administrator scenarios covering Flow Builder, Security Access, Data Loader, Service Cloud, and Agentforce AI.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Study Mode Card -->
+          <div class="border-2 border-slate-200 dark:border-slate-700 hover:border-sf-blue dark:hover:border-sf-sky rounded-2xl p-5 flex flex-col justify-between transition bg-slate-50/50 dark:bg-slate-800/40">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sf-blue dark:text-sf-sky flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-lightbulb"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Study Mode (Immediate Feedback)</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Untimed learning mode. Reveal the correct answer immediately after selecting an option, complete with detailed explanations of why distractors are wrong.
+              </p>
+            </div>
+            <div class="mt-5 space-y-3">
+              <select id="study-mode-domain" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <option value="ALL">All Domains (Full Question Bank)</option>
+              </select>
+              <button onclick="startExam('study')" class="w-full py-2.5 px-4 rounded-xl bg-sf-blue hover:bg-sf-navy text-white font-bold text-sm transition shadow">
+                Launch Study Mode
+              </button>
+            </div>
+          </div>
+
+          <!-- Timed Exam Simulation Mode Card -->
+          <div class="border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-400 rounded-2xl p-5 flex flex-col justify-between transition bg-slate-50/50 dark:bg-slate-800/40">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg mb-3">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Exam Simulation Mode (105 Min Timer)</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                Simulates the real Kryterion / Pearson VUE testing environment. Includes a 105-minute countdown clock, question flagging for review, and a 68% pass/fail domain breakdown.
+              </p>
+            </div>
+            <div class="mt-5">
+              <button onclick="startExam('simulation')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow">
+                Start Timed Exam Simulation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Exam Runner -->
+      <div id="exam-runner" class="hidden space-y-5">
+        <!-- Top Exam Status Bar -->
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="exam-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-sf-cloud dark:bg-sf-blue/20 text-sf-blue dark:text-sf-sky">Study Mode</span>
+            <span id="exam-progress-label" class="text-sm font-bold text-slate-700 dark:text-slate-200">Question 1 of 16</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div id="exam-timer-box" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold text-slate-800 dark:text-slate-100">
+              <i class="fa-regular fa-clock text-sf-blue"></i>
+              <span id="exam-timer-display">105:00</span>
+            </div>
+            <button onclick="toggleFlagQuestion()" id="flag-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-600 dark:text-slate-300 transition">
+              <i class="fa-regular fa-flag mr-1"></i> Flag for Review
+            </button>
+            <button onclick="confirmFinishExam()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-sf-navy hover:bg-sf-blue text-white transition">
+              Submit Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Navigator Pills -->
+        <div id="exam-nav-pills" class="flex flex-wrap gap-1.5 bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-3"></div>
+
+        <!-- Question Card -->
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="exam-q-domain" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sf-blue dark:text-sf-sky">Domain</span>
+            <span id="exam-q-flagged-tag" class="hidden text-xs font-bold text-amber-600 dark:text-amber-400"><i class="fa-solid fa-flag mr-1"></i> Flagged for Review</span>
+          </div>
+
+          <h3 id="exam-q-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed"></h3>
+
+          <div id="exam-options-container" class="space-y-3"></div>
+
+          <!-- Instant Rationale Box (Study Mode) -->
+          <div id="exam-rationale-box" class="hidden rounded-2xl p-5 border text-sm space-y-2"></div>
+
+          <!-- Prev / Next Navigation -->
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <button onclick="navigateExam(-1)" id="exam-prev-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <i class="fa-solid fa-arrow-left mr-1.5"></i> Previous
+            </button>
+            <button onclick="navigateExam(1)" id="exam-next-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-sf-blue hover:bg-sf-navy text-white transition">
+              Next <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Results & Domain Breakdown -->
+      <div id="exam-results" class="hidden space-y-6">
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <div id="result-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase mb-2"></div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Exam Score Report</h2>
+              <p id="result-summary-text" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-center px-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <div id="result-score-big" class="text-3xl sm:text-4xl font-extrabold text-sf-blue">0%</div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Passing: 68%</div>
+              </div>
+              <button onclick="resetExamToLobby()" class="px-4 py-3 rounded-xl bg-sf-blue hover:bg-sf-navy text-white text-sm font-bold transition shadow">
+                Back to Exam Lobby
+              </button>
+            </div>
+          </div>
+
+          <!-- Section-Level Scoring Breakdown -->
+          <div class="mt-6">
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-4">Section-Level Performance Breakdown</h3>
+            <div id="result-domain-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- Detailed Question Review -->
+        <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Detailed Answer &amp; Rationale Review</h3>
+          <div id="result-review-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: ACTIVE RECALL FLASHCARDS                           -->
+    <!-- ========================================================= -->
+    <section id="view-flashcards" class="tab-view hidden space-y-6">
+      <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Active Recall Flashcards</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Click the card to flip between high-yield Salesforce terms/scenarios and exam-grade answers.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="flashcard-domain-filter" onchange="filterFlashcards()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <option value="ALL">All Domains</option>
+          </select>
+          <span id="flashcard-counter" class="px-3 py-2 rounded-xl text-xs font-bold bg-sf-cloud dark:bg-sf-blue/20 text-sf-blue dark:text-sf-sky">Card 1 of 12</span>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Stage -->
+      <div class="max-w-3xl mx-auto space-y-5">
+        <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none h-80 sm:h-96 w-full">
+          <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+            <!-- Front Face -->
+            <div class="absolute inset-0 backface-hidden bg-white dark:bg-sf-darkCard border-2 border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 sm:p-10 shadow-lg flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fc-front-domain" class="px-3 py-1 rounded-full text-xs font-bold bg-sf-cloud dark:bg-sf-blue/20 text-sf-blue dark:text-sf-sky">Domain</span>
+                <span id="fc-mastery-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Unreviewed</span>
+              </div>
+              <div class="text-center my-auto px-2">
+                <div class="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">Prompt / Concept</div>
+                <h3 id="fc-front-text" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug"></h3>
+              </div>
+              <div class="text-center text-xs font-semibold text-slate-400">
+                <i class="fa-solid fa-rotate mr-1"></i> Click card to flip for answer
+              </div>
+            </div>
+
+            <!-- Back Face -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-sf-navy to-[#063E80] text-white border-2 border-sf-blue rounded-3xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-sky-200">Exam Answer &amp; Rule</span>
+                <span class="text-xs text-sky-200"><i class="fa-solid fa-check-double mr-1"></i> Plat-Admn-201</span>
+              </div>
+              <div class="text-center my-auto px-2 overflow-y-auto max-h-52">
+                <p id="fc-back-text" class="text-base sm:text-lg font-medium text-white leading-relaxed"></p>
+              </div>
+              <div class="text-center text-xs font-semibold text-sky-200">
+                <i class="fa-solid fa-rotate mr-1"></i> Click card to view front
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-bold transition">
+            <i class="fa-solid fa-chevron-left mr-1.5"></i> Previous
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 text-sm font-bold transition">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i> Review Again
+            </button>
+            <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow">
+              <i class="fa-solid fa-check mr-1.5"></i> Mark Mastered
+            </button>
+          </div>
+
+          <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-bold transition">
+            Next <i class="fa-solid fa-chevron-right ml-1.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: COURSE CREATOR / CONTENT STUDIO (BUILDER MODE)     -->
+    <!-- ========================================================= -->
+    <section id="view-builder" class="tab-view hidden space-y-6">
+      <!-- Studio Header & Export/Import Toolbar -->
+      <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 mb-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Instructor &amp; Academy Authoring Studio
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Course Builder &amp; Curriculum Manager</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Create custom Salesforce Admin lessons, scenario questions, and flashcards. Export your custom learning platform data as JSON anytime.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="exportCourseJSON()" class="px-4 py-2.5 rounded-xl bg-sf-blue hover:bg-sf-navy text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-download"></i> Export Course JSON
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2">
+            <i class="fa-solid fa-upload"></i> Import JSON
+            <input type="file" id="import-json-input" accept=".json" onchange="importCourseJSON(event)" class="hidden" />
+          </label>
+          <button onclick="restoreDefaultCoursePrompt()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-bold transition">
+            Restore Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Authoring Forms Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Form 1: Add Study Lesson -->
+        <form onsubmit="handleAddLesson(event)" class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950 text-sf-blue flex items-center justify-center">
+              <i class="fa-solid fa-book-medical"></i>
+            </div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">New Study Lesson</h3>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Exam Domain</label>
+            <select id="builder-lesson-domain" required class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Lesson Title</label>
+            <input type="text" id="builder-lesson-title" required placeholder="e.g., Restriction Rules vs. Scoping Rules" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Key Exam Takeaways (one per line)</label>
+            <textarea id="builder-lesson-takeaways" rows="3" required placeholder="Restriction rules filter records users can see&#10;Supported on custom objects, Contracts, Tasks, Events" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Hands-On Dev Org / Trailhead Lab Prompt</label>
+            <textarea id="builder-lesson-lab" rows="2" required placeholder="In Setup > Object Manager > Contract, create a Restriction Rule..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sf-blue hover:bg-sf-navy text-white text-sm font-bold transition shadow">
+            <i class="fa-solid fa-plus mr-1"></i> Publish Study Lesson
+          </button>
+        </form>
+
+        <!-- Form 2: Add Practice Exam Question -->
+        <form onsubmit="handleAddQuestion(event)" class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
+              <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">New Exam Question</h3>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Exam Domain</label>
+            <select id="builder-q-domain" required class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Scenario Question</label>
+            <textarea id="builder-q-text" rows="2" required placeholder="Universal Containers wants to prevent sales reps from..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <input type="text" id="builder-q-opt0" required placeholder="Option A" class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="builder-q-opt1" required placeholder="Option B" class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="builder-q-opt2" required placeholder="Option C" class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input type="text" id="builder-q-opt3" required placeholder="Option D" class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Correct Option</label>
+              <select id="builder-q-correct" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Explanation Rationale</label>
+              <input type="text" id="builder-q-rationale" required placeholder="Why this is right & others wrong..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow">
+            <i class="fa-solid fa-plus mr-1"></i> Add to Exam Bank
+          </button>
+        </form>
+
+        <!-- Form 3: Add Flashcard -->
+        <form onsubmit="handleAddFlashcard(event)" class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 flex items-center justify-center">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">New Flashcard</h3>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Exam Domain</label>
+            <select id="builder-fc-domain" required class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Front (Term or Scenario Prompt)</label>
+            <textarea id="builder-fc-front" rows="3" required placeholder="e.g., What is the maximum number of records supported by Data Import Wizard?" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Back (Concise Exam Answer)</label>
+            <textarea id="builder-fc-back" rows="4" required placeholder="Up to 50,000 records at a time (up to 5 million with Data Loader)." class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold transition shadow">
+            <i class="fa-solid fa-plus mr-1"></i> Add Flashcard
+          </button>
+        </form>
+      </div>
+
+      <!-- Custom Content Inventory Manager -->
+      <div class="bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Curriculum Content Inventory</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Manage all lessons, practice questions, and flashcards currently loaded in your portal.</p>
+          </div>
+          <span id="inventory-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0 Total Items</span>
+        </div>
+        <div id="builder-inventory-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-sf-darkBorder bg-white dark:bg-sf-darkCard py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div>
+        <strong class="text-slate-700 dark:text-slate-200">TrailForge 2026</strong> • Salesforce Certified Platform Administrator (Plat-Admn-201) Learning Studio
+      </div>
+      <div>
+        All progress &amp; custom curriculum items auto-save locally in your browser.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION STATE, 2026 SEED DATA & INTERACTIVE ENGINE    -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. Official 2026 Exam Blueprint Domains (Exact Weights = 100%)
+    const EXAM_DOMAINS = [
+      {
+        id: 'data_analytics',
+        name: 'Data and Analytics Management',
+        shortName: 'Data & Analytics',
+        weight: 17,
+        color: '#0176D3',
+        bgClass: 'bg-blue-500',
+        icon: 'fa-chart-column',
+        description: 'Data Import Wizard vs. Data Loader, validation rules, duplicate management, custom report types, joined reports, and dynamic dashboards.'
+      },
+      {
+        id: 'config_setup',
+        name: 'Configuration and Setup',
+        shortName: 'Config & Setup',
+        weight: 15,
+        color: '#032D60',
+        bgClass: 'bg-indigo-700',
+        icon: 'fa-shield-halved',
+        description: 'Company settings, fiscal year, user setup, OWD, Role Hierarchy, Sharing Rules, Permission Sets, Permission Set Groups, and Login IP ranges.'
+      },
+      {
+        id: 'object_lightning',
+        name: 'Object Manager and Lightning App Builder',
+        shortName: 'Objects & Lightning',
+        weight: 15,
+        color: '#1B96FF',
+        bgClass: 'bg-sky-500',
+        icon: 'fa-cubes',
+        description: 'Standard/custom objects, Master-Detail vs. Lookup relationships, Roll-Up Summaries, Record Types, Page Layouts, and Dynamic Forms.'
+      },
+      {
+        id: 'automation',
+        name: 'Automation (Flow Builder & Approvals)',
+        shortName: 'Flow & Automation',
+        weight: 15,
+        color: '#04844B',
+        bgClass: 'bg-emerald-600',
+        icon: 'fa-diagram-project',
+        description: 'Record-Triggered Flows (Before-Save vs. After-Save), Screen Flows, Schedule-Triggered Flows, Approval Processes, and Flow fault paths.'
+      },
+      {
+        id: 'sales_marketing',
+        name: 'Sales and Marketing Applications',
+        shortName: 'Sales & Marketing',
+        weight: 10,
+        color: '#FE9339',
+        bgClass: 'bg-amber-500',
+        icon: 'fa-funnel-dollar',
+        description: 'Lead conversion mapping, Web-to-Lead, Opportunity stages & Sales Processes, Products, Price Books, Campaigns, and Path.'
+      },
+      {
+        id: 'service_support',
+        name: 'Service and Support Applications',
+        shortName: 'Service & Support',
+        weight: 10,
+        color: '#0D9DDA',
+        bgClass: 'bg-cyan-600',
+        icon: 'fa-headset',
+        description: 'Case management, Assignment Rules, Auto-Response Rules, Escalation Rules, Web-to-Case, Email-to-Case, Knowledge, and Omni-Channel.'
+      },
+      {
+        id: 'productivity_collab',
+        name: 'Productivity and Collaboration',
+        shortName: 'Productivity & Collab',
+        weight: 10,
+        color: '#6366F1',
+        bgClass: 'bg-indigo-500',
+        icon: 'fa-people-group',
+        description: 'Activity management (Tasks/Events), Chatter groups, Salesforce Mobile App customization, AppExchange packages, and Slack integration.'
+      },
+      {
+        id: 'agentforce_ai',
+        name: 'Agentforce AI & Einstein Trust Layer',
+        shortName: 'Agentforce & Trust AI',
+        weight: 8,
+        color: '#7F3FBF',
+        bgClass: 'bg-purple-600',
+        icon: 'fa-robot',
+        description: 'Agentforce Service/SDR agents, Topics & Actions, Prompt Builder templates, Data Masking, Zero-Data Retention, and Toxicity Scoring.'
+      }
+    ];
+
+    // 2. Seed Curriculum Data (2026 Updated High-Yield Content)
+    const DEFAULT_COURSE_DATA = {
+      lessons: [
+        {
+          id: 'les_1',
+          domain: 'data_analytics',
+          title: 'Data Import Wizard vs. Data Loader & Duplicate Management',
+          takeaways: [
+            'Data Import Wizard supports up to 50,000 records, standard objects (Accounts, Contacts, Leads, Solutions, Campaign Members) + all Custom Objects, and can bypass workflow rules/processes.',
+            'Data Loader supports up to 5 million records, ALL standard and custom objects, supports Export/Hard Delete, and can be scheduled via CLI.',
+            'Matching Rules define HOW duplicates are identified (fuzzy vs. exact); Duplicate Rules define WHAT action occurs (Allow with Alert vs. Block) and create Duplicate Record Sets for reporting.'
+          ],
+          lab: 'In Setup > Duplicate Management, create a custom Contact Matching Rule using Fuzzy First Name + Exact Email, and activate a Duplicate Rule that alerts reps on create/edit.'
+        },
+        {
+          id: 'les_2',
+          domain: 'data_analytics',
+          title: 'Reports, Custom Report Types & Dynamic Dashboards',
+          takeaways: [
+            'Report Formats: Tabular (lists, required for Dashboard tables), Summary (group rows), Matrix (group rows & columns), Joined (up to 5 blocks across related report types).',
+            'Bucket Columns categorize report values on the fly without creating custom formula fields.',
+            'Dynamic Dashboards display data according to the logged-in user’s security visibility ("Run as logged-in user"), eliminating the need to clone dashboards per manager.'
+          ],
+          lab: 'Create a Custom Report Type "Accounts with or without Opportunities", build a Summary Report with a Bucket Field for Deal Size, and attach it to a Dynamic Dashboard.'
+        },
+        {
+          id: 'les_3',
+          domain: 'config_setup',
+          title: 'The Salesforce Security Architecture: OWD, Roles, Sharing & Permission Sets',
+          takeaways: [
+            'Organization-Wide Defaults (OWD) set the strict baseline access for records users do NOT own (Private, Public Read Only, Public Read/Write).',
+            'Role Hierarchy opens vertical record access to managers above record owners; "Grant Access Using Hierarchies" cannot be disabled for standard objects.',
+            'Permission Sets & Permission Set Groups grant additive object, field, and system permissions (Salesforce best practice: keep Profiles minimal and assign Permission Set Groups).'
+          ],
+          lab: 'Set Opportunity OWD to Private, build a Permission Set Group for "Sales Operations" combining two Permission Sets, and configure a Criteria-Based Sharing Rule.'
+        },
+        {
+          id: 'les_4',
+          domain: 'object_lightning',
+          title: 'Relationships, Roll-Up Summaries & Dynamic Forms',
+          takeaways: [
+            'Master-Detail Relationship: Child inherits owner & sharing from Parent, cascade delete applies, and Parent can create Roll-Up Summary fields (COUNT, SUM, MIN, MAX).',
+            'Lookup Relationship: Loosely coupled, independent ownership, optional parent, does NOT natively support Roll-Up Summary fields.',
+            'Dynamic Forms allow admins to migrate fields and sections directly onto the Lightning Record Page and apply Component Visibility Filters without creating dozens of Page Layouts.'
+          ],
+          lab: 'Upgrade a custom object Lightning Record Page to Dynamic Forms and set a field section to only appear when Stage = "Closed Won".'
+        },
+        {
+          id: 'les_5',
+          domain: 'automation',
+          title: 'Flow Builder Architecture: Before-Save vs. After-Save & Screen Flows',
+          takeaways: [
+            'Fast Field Updates (Before-Save Record-Triggered Flow): Runs BEFORE the record commits to the database—up to 10x faster for updating fields on the triggering record itself.',
+            'Actions and Related Records (After-Save Record-Triggered Flow): Runs AFTER database commit—required when creating/updating related records, sending emails, or calling Apex/subflows.',
+            'Screen Flows guide users through interactive steps via Lightning pages, Quick Actions, or Utility Bars; always include Fault Paths on DML elements.'
+          ],
+          lab: 'Build a Fast Field Updates Record-Triggered Flow on Opportunity that automatically sets Next Step when Stage changes to Negotiation/Review.'
+        },
+        {
+          id: 'les_6',
+          domain: 'sales_marketing',
+          title: 'Lead Conversion, Sales Processes, Products & Price Books',
+          takeaways: [
+            'Lead Conversion converts a qualified Lead into an Account, Contact, and optionally an Opportunity; custom Lead fields map via "Map Lead Fields" in Object Manager.',
+            'Sales Processes control which Opportunity Stage picklist values are available per Record Type (similar to Support Processes for Case Status).',
+            'Every Product must first have a Standard Price in the Standard Price Book before it can be added to any Custom Price Book.'
+          ],
+          lab: 'Create a custom Lead field "Budget Confirmed", map it to Opportunity, and configure a B2B Sales Process linked to a new Opportunity Record Type.'
+        },
+        {
+          id: 'les_7',
+          domain: 'service_support',
+          title: 'Case Automation: Assignment, Escalation & Omni-Channel Routing',
+          takeaways: [
+            'Case Assignment Rules route incoming cases to Users or Queues based on criteria; only ONE Assignment Rule can be active at a time.',
+            'Case Escalation Rules automatically reassign or notify managers if a Case remains unresolved past SLA age thresholds.',
+            'Omni-Channel routes work items (Cases, Chats, Leads) in real time to available agents based on Queue Priority, Routing Configuration capacity, and Agent Presence Status.'
+          ],
+          lab: 'Configure a High-Priority Case Queue, an active Case Assignment Rule, and an Escalation Rule that triggers after 4 business hours.'
+        },
+        {
+          id: 'les_8',
+          domain: 'productivity_collab',
+          title: 'Activity Management, Chatter & AppExchange Governance',
+          takeaways: [
+            'Tasks represent to-do items with a due date; Events represent scheduled calendar meetings with a start and end time.',
+            'Chatter Groups can be Public (anyone can join/post), Private (membership approval required), or Unlisted (hidden from list views, invite-only).',
+            'AppExchange managed packages can be installed for Admins Only, All Users, or Specific Profiles; sandbox testing is recommended before production install.'
+          ],
+          lab: 'Create a Private Chatter Group for Deal Desk approvals and customize the Salesforce Mobile Navigation menu.'
+        },
+        {
+          id: 'les_9',
+          domain: 'agentforce_ai',
+          title: 'Agentforce Agents, Prompt Builder & The Einstein Trust Layer',
+          takeaways: [
+            'Agentforce Agents use the Atlas Reasoning Engine to orchestrate Topics (categories of jobs) and Actions (Flows, Prompt Templates, Apex) autonomously within guardrails.',
+            'Prompt Builder allows admins to ground generative AI templates with real-time CRM merge fields, Related Lists, and Data Cloud insights.',
+            'The Einstein Trust Layer enforces PII Data Masking before sending prompts to external LLMs, Zero-Data Retention with LLM partners, and Toxicity Scoring on responses.'
+          ],
+          lab: 'In Setup > Prompt Builder, review a Sales Email Prompt Template grounded with Account & Opportunity merge fields and inspect Trust Layer masking.'
+        }
+      ],
+      questions: [
+        {
+          id: 'q_1',
+          domain: 'data_analytics',
+          text: 'Universal Containers needs to import 180,000 new Account records from a legacy ERP system and schedule weekly incremental exports of Opportunity data. Which tool should the Administrator recommend?',
+          options: [
+            'Data Import Wizard',
+            'Data Loader',
+            'Schema Builder',
+            'Mass Transfer Records'
+          ],
+          correct: 1,
+          rationale: 'Data Loader supports up to 5 million records, supports all standard/custom objects (including Opportunities), and can be automated via CLI for scheduled exports. Data Import Wizard caps at 50,000 records and does not support Opportunities.'
+        },
+        {
+          id: 'q_2',
+          domain: 'config_setup',
+          text: 'Cloud Kicks sets its Organization-Wide Default for Accounts to Private. Regional Sales Directors need to view and edit Accounts owned by the Sales Reps who report to them, while peers in other regions must not see those Accounts. What should the Admin configure?',
+          options: [
+            'Set Account OWD to Public Read Only',
+            'Configure the Role Hierarchy with Directors above Sales Reps',
+            'Create a Permission Set with "View All" on Accounts',
+            'Enable Manual Sharing for all Sales Reps'
+          ],
+          correct: 1,
+          rationale: 'Role Hierarchy automatically grants vertical record access up the management chain when OWD is Private, without exposing records horizontally to peer regions. "View All" would bypass record-level security across the entire org.'
+        },
+        {
+          id: 'q_3',
+          domain: 'automation',
+          text: 'An Administrator needs to automatically update a custom "Discount Tier" field on an Opportunity whenever the Opportunity Amount is edited, before the record is saved to the database. Which Flow configuration provides optimal performance?',
+          options: [
+            'Record-Triggered Flow configured for Fast Field Updates (Before-Save)',
+            'Record-Triggered Flow configured for Actions and Related Records (After-Save)',
+            'Autolaunched Flow invoked from a Lightning Page',
+            'Schedule-Triggered Flow running every 15 minutes'
+          ],
+          correct: 0,
+          rationale: 'Fast Field Updates (Before-Save) executes before the record is written to the database, making same-record field updates significantly faster without triggering a second save cycle.'
+        },
+        {
+          id: 'q_4',
+          domain: 'agentforce_ai',
+          text: 'A Compliance Officer is concerned that sensitive customer PII (such as Social Security Numbers and email addresses) might be stored by third-party Large Language Models when service agents use Agentforce and Prompt Builder. Which Einstein Trust Layer feature directly addresses this concern?',
+          options: [
+            'Dynamic Forms Field Visibility',
+            'Data Masking and Zero-Data Retention Policy',
+            'Login IP Ranges and Session Settings',
+            'Field History Tracking'
+          ],
+          correct: 1,
+          rationale: 'The Einstein Trust Layer automatically detects and masks sensitive PII tokens prior to LLM inference and enforces Zero-Data Retention agreements so external LLM providers never store or train on customer prompts.'
+        },
+        {
+          id: 'q_5',
+          domain: 'object_lightning',
+          text: 'An Administrator wants to display the total dollar sum of all child "Invoice__c" records directly on the parent Account record without writing code. Which relationship type is required between Account and Invoice__c?',
+          options: [
+            'Lookup Relationship',
+            'Master-Detail Relationship',
+            'External Lookup Relationship',
+            'Hierarchical Relationship'
+          ],
+          correct: 1,
+          rationale: 'Declarative Roll-Up Summary fields (SUM, COUNT, MIN, MAX) on a parent object require a Master-Detail relationship with the child object.'
+        },
+        {
+          id: 'q_6',
+          domain: 'service_support',
+          text: 'Tier 1 Support Agents often forget to escalate high-priority Cases that remain in "New" status for more than 4 hours. How should the Administrator automate reassigning these Cases to the Tier 2 Queue and notifying the Support Manager?',
+          options: [
+            'Case Auto-Response Rules',
+            'Case Escalation Rules',
+            'Web-to-Case Settings',
+            'Support Process Picklist'
+          ],
+          correct: 1,
+          rationale: 'Case Escalation Rules monitor Case age criteria (such as Priority = High and Status = New for 4 hours) and automatically reassign the Case and send email notifications.'
+        },
+        {
+          id: 'q_7',
+          domain: 'sales_marketing',
+          text: 'When converting a qualified Lead, the Sales team wants the custom Lead field "Primary_Competitor__c" to automatically populate a custom field on the newly created Opportunity. Where does the Admin configure this?',
+          options: [
+            'Lead Assignment Rules',
+            'Object Manager > Lead > Fields & Relationships > Map Lead Fields',
+            'Web-to-Lead HTML Generator',
+            'Sales Process Configuration'
+          ],
+          correct: 1,
+          rationale: 'Custom Lead fields are mapped to custom Account, Contact, and Opportunity fields using the "Map Lead Fields" button under Lead Fields & Relationships in Object Manager.'
+        },
+        {
+          id: 'q_8',
+          domain: 'productivity_collab',
+          text: 'An Executive Sponsor wants a private workspace in Chatter for M&A discussions that cannot be found in global search or group list views by non-members. Which Chatter Group type should be created?',
+          options: [
+            'Public Group',
+            'Private Group',
+            'Unlisted Group',
+            'Broadcast Only Public Group'
+          ],
+          correct: 2,
+          rationale: 'Unlisted Chatter Groups are hidden from list views and search results; users can only join by direct invitation from the group owner or managers.'
+        },
+        {
+          id: 'q_9',
+          domain: 'data_analytics',
+          text: 'A Sales VP wants a single dashboard where each Regional Manager sees only their own team’s pipeline metrics when opening the dashboard, without maintaining 12 separate dashboards. What should the Admin configure?',
+          options: [
+            'Schedule Dashboard Refresh',
+            'Dynamic Dashboard ("View Dashboard As: The dashboard viewer")',
+            'Joined Report with Cross Filters',
+            'Dashboard Filter on Region'
+          ],
+          correct: 1,
+          rationale: 'Dynamic Dashboards dynamically apply the logged-in viewer’s security and sharing visibility so every user sees data tailored to their own access level.'
+        },
+        {
+          id: 'q_10',
+          domain: 'config_setup',
+          text: 'Three contractors share the same "Contractor" Profile, which has Read access to Cases. One contractor temporarily needs Edit and Delete access to Cases for a data cleanup project. What is the recommended Salesforce best practice?',
+          options: [
+            'Edit the Contractor Profile to add Edit and Delete on Cases',
+            'Create a Permission Set with Edit/Delete on Cases and assign it to that contractor',
+            'Change Case OWD to Public Read/Write/Transfer',
+            'Clone the System Administrator profile for the contractor'
+          ],
+          correct: 1,
+          rationale: 'Permission Sets extend access to individual users without modifying the baseline Profile shared by other users.'
+        },
+        {
+          id: 'q_11',
+          domain: 'object_lightning',
+          text: 'An Admin wants to show a "Shipping Instructions" section on the Account Lightning Record Page ONLY when the Account Type is "Customer - Direct", without creating multiple Page Layouts. Which feature should be used?',
+          options: [
+            'Dynamic Forms with Component Visibility Filters',
+            'Field-Level Security Read-Only',
+            'Validation Rules',
+            'Compact Layouts'
+          ],
+          correct: 0,
+          rationale: 'Dynamic Forms let admins place individual fields and sections onto the Lightning Record Page and conditionally show/hide them using visibility filters.'
+        },
+        {
+          id: 'q_12',
+          domain: 'agentforce_ai',
+          text: 'When configuring an Agentforce Service Agent to handle order return inquiries, how does the Administrator define the specific capabilities (such as running a Flow to check return eligibility) that the agent can execute?',
+          options: [
+            'By assigning Agent Actions inside an Agent Topic',
+            'By creating a Web-to-Case HTML form',
+            'By enabling Delegated Administration',
+            'By configuring a Joined Report'
+          ],
+          correct: 0,
+          rationale: 'Agentforce organizes jobs into Topics, and each Topic contains specific Agent Actions (backed by Flows, Prompt Templates, or Apex) that the reasoning engine invokes.'
+        }
+      ],
+      flashcards: [
+        {
+          id: 'fc_1',
+          domain: 'data_analytics',
+          front: 'What is the maximum record limit for Data Import Wizard vs. Data Loader?',
+          back: 'Data Import Wizard: Up to 50,000 records.\nData Loader: Up to 5,000,000 (5 million) records.'
+        },
+        {
+          id: 'fc_2',
+          domain: 'config_setup',
+          front: 'What is the strict order of record-level access expansion in Salesforce?',
+          back: '1. Organization-Wide Defaults (OWD - baseline)\n2. Role Hierarchy (vertical access)\n3. Sharing Rules (horizontal/criteria access)\n4. Manual Sharing / Team Sharing'
+        },
+        {
+          id: 'fc_3',
+          domain: 'automation',
+          front: 'When should you choose a Before-Save (Fast Field Updates) Flow vs. an After-Save Flow?',
+          back: 'Before-Save: Updating fields on the SAME record that triggered the Flow (10x faster).\nAfter-Save: Creating/updating RELATED records, sending emails, or calling actions.'
+        },
+        {
+          id: 'fc_4',
+          domain: 'object_lightning',
+          front: 'Which three things are controlled by a Record Type?',
+          back: '1. Page Layout assignments (per Profile)\n2. Picklist value availability\n3. Business Processes (Sales, Support, Lead, Solution)'
+        },
+        {
+          id: 'fc_5',
+          domain: 'agentforce_ai',
+          front: 'What are the 3 core security pillars of the Einstein Trust Layer?',
+          back: '1. Dynamic Grounding & Data Masking (strips PII before LLM call)\n2. Zero-Data Retention (LLM never stores or trains on org data)\n3. Toxicity & Hallucination Guardrails (audits & scores LLM output)'
+        },
+        {
+          id: 'fc_6',
+          domain: 'service_support',
+          front: 'How many Case Assignment Rules can be active in an org at the same time?',
+          back: 'Only ONE Case Assignment Rule can be active at a time (though that single rule can contain multiple ordered rule entries).'
+        },
+        {
+          id: 'fc_7',
+          domain: 'sales_marketing',
+          front: 'What is required before adding a Product to a Custom Price Book?',
+          back: 'The Product must first be active and have a Standard Price defined in the Standard Price Book.'
+        },
+        {
+          id: 'fc_8',
+          domain: 'productivity_collab',
+          front: 'What is the difference between a Task and an Event in Salesforce?',
+          back: 'Task: An action/to-do item with a Due Date (no start/end time).\nEvent: A scheduled calendar meeting with a specific Start Date/Time and End Date/Time.'
+        }
+      ]
+    };
+
+    // 3. Application State (Persisted to localStorage)
+    const STORAGE_KEY_COURSE = 'trailforge_2026_course_v1';
+    const STORAGE_KEY_PROGRESS = 'trailforge_2026_progress_v1';
+
+    let courseData = JSON.parse(localStorage.getItem(STORAGE_KEY_COURSE)) || structuredClone(DEFAULT_COURSE_DATA);
+    let userProgress = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {
+      completedLessons: [],
+      lessonNotes: {},
+      masteredCards: [],
+      bestExamScore: null,
+      domainExamAccuracy: {}
+    };
+
+    // Flashcard state
+    let filteredFlashcards = [...courseData.flashcards];
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+
+    // Exam Simulator state
+    let examState = {
+      active: false,
+      mode: 'study', // 'study' | 'simulation'
+      questions: [],
+      currentIndex: 0,
+      answers: {}, // { qId: optionIndex }
+      flagged: {}, // { qId: true }
+      timerSeconds: 105 * 60,
+      timerInterval: null
+    };
+
+    // =========================================================
+    // INITIALIZATION & NAVIGATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      populateDomainDropdowns();
+      renderAll();
+      switchTab('dashboard');
+    });
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_COURSE, JSON.stringify(courseData));
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(userProgress));
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderCurriculum();
+      filterFlashcards();
+      renderBuilderInventory();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-tab') === tabName;
+        if (isSelected) {
+          btn.classList.add('bg-white', 'dark:bg-sf-darkCard', 'text-sf-blue', 'dark:text-sf-sky', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:text-slate-900');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-sf-darkCard', 'text-sf-blue', 'dark:text-sf-sky', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:text-slate-900');
+        }
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+    }
+
+    // Theme Toggle
+    function initTheme() {
+      const savedTheme = localStorage.getItem('trailforge_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400';
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('trailforge_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').className = isDark
+        ? 'fa-solid fa-sun text-amber-400'
+        : 'fa-solid fa-moon';
+    }
+
+    function populateDomainDropdowns() {
+      const selects = [
+        'curriculum-domain-filter',
+        'study-mode-domain',
+        'flashcard-domain-filter',
+        'builder-lesson-domain',
+        'builder-q-domain',
+        'builder-fc-domain'
+      ];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const keepFirst = el.options.length > 0;
+        const firstOpt = keepFirst ? el.options[0].outerHTML : '';
+        el.innerHTML = firstOpt + EXAM_DOMAINS.map(d =>
+          `<option value="${d.id}">${d.name} (${d.weight}%)</option>`
+        ).join('');
+      });
+    }
+
+    function getDomainMeta(domainId) {
+      return EXAM_DOMAINS.find(d => d.id === domainId) || EXAM_DOMAINS[0];
+    }
+
+    // =========================================================
+    // DASHBOARD & READINESS ENGINE
+    // =========================================================
+    function renderDashboard() {
+      const totalLessons = courseData.lessons.length;
+      const completedLessons = userProgress.completedLessons.filter(id =>
+        courseData.lessons.some(l => l.id === id)
+      ).length;
+
+      const totalCards = courseData.flashcards.length;
+      const masteredCards = userProgress.masteredCards.filter(id =>
+        courseData.flashcards.some(c => c.id === id)
+      ).length;
+
+      // Update KPI cards
+      document.getElementById('kpi-lessons').textContent = `${completedLessons} / ${totalLessons}`;
+      document.getElementById('kpi-cards').textContent = `${masteredCards} / ${totalCards}`;
+      document.getElementById('kpi-exam').textContent = userProgress.bestExamScore !== null ? `${userProgress.bestExamScore}%` : '—';
+      document.getElementById('kpi-questions').textContent = `${courseData.questions.length} Items`;
+
+      // Calculate Weighted Readiness Score
+      const lessonPct = totalLessons ? (completedLessons / totalLessons) * 100 : 0;
+      const cardPct = totalCards ? (masteredCards / totalCards) * 100 : 0;
+      const examPct = userProgress.bestExamScore !== null ? userProgress.bestExamScore : 0;
+
+      // Weighted formula: 40% Lessons + 25% Flashcards + 35% Best Practice Exam Score
+      const readiness = Math.round((lessonPct * 0.4) + (cardPct * 0.25) + (examPct * 0.35));
+
+      document.getElementById('readiness-percent').textContent = `${readiness}%`;
+      document.getElementById('header-readiness').textContent = `${readiness}% Ready`;
+
+      const circumference = 314.16;
+      const offset = circumference - (readiness / 100) * circumference;
+      const ring = document.getElementById('readiness-ring');
+      ring.style.strokeDashoffset = offset;
+      ring.style.stroke = readiness >= 68 ? '#34D399' : readiness >= 40 ? '#38BDF8' : '#FBBF24';
+
+      const statusText = document.getElementById('readiness-status-text');
+      if (readiness >= 75) {
+        statusText.textContent = 'Exam Ready! You are exceeding the 68% Plat-Admn-201 threshold.';
+      } else if (readiness >= 45) {
+        statusText.textContent = 'Strong momentum! Focus on lower-mastery domains and timed simulations.';
+      } else {
+        statusText.textContent = 'Complete lessons, master flashcards, and score 68%+ on practice exams.';
+      }
+
+      // Render Stacked Weight Bar
+      const weightBar = document.getElementById('weight-distribution-bar');
+      weightBar.innerHTML = EXAM_DOMAINS.map(d => `
+        <div style="width: ${d.weight}%; background-color: ${d.color};"
+             title="${d.name}: ${d.weight}%"
+             class="h-full transition-all duration-300 hover:opacity-85 border-r border-white/30 last:border-r-0">
+        </div>
+      `).join('');
+
+      // Render 8 Domain Mastery Cards
+      const grid = document.getElementById('domains-grid');
+      grid.innerHTML = EXAM_DOMAINS.map(domain => {
+        const domainLessons = courseData.lessons.filter(l => l.domain === domain.id);
+        const domainDone = domainLessons.filter(l => userProgress.completedLessons.includes(l.id)).length;
+        const domainCards = courseData.flashcards.filter(c => c.domain === domain.id);
+        const domainCardsDone = domainCards.filter(c => userProgress.masteredCards.includes(c.id)).length;
+        const domainQuestions = courseData.questions.filter(q => q.domain === domain.id);
+
+        const totalUnits = domainLessons.length + domainCards.length;
+        const doneUnits = domainDone + domainCardsDone;
+        const masteryPct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
+
+        return `
+          <div onclick="jumpToDomain('${domain.id}')" class="group cursor-pointer rounded-2xl border border-slate-200 dark:border-sf-darkBorder hover:border-sf-blue dark:hover:border-sf-sky bg-slate-50/70 dark:bg-slate-800/40 p-4 transition shadow-sm hover:shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm shadow-sm" style="background-color: ${domain.color}">
+                  <i class="fa-solid ${domain.icon}"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
+                  ${domain.weight}% Weight
+                </span>
+              </div>
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-sf-blue dark:group-hover:text-sf-sky transition leading-snug">
+                ${domain.name}
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">
+                ${domain.description}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <span>${domainDone}/${domainLessons.length} Lessons • ${domainQuestions.length} Qs</span>
+                <span class="font-bold text-slate-700 dark:text-slate-200">${masteryPct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${masteryPct}%; background-color: ${domain.color}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToDomain(domainId) {
+      document.getElementById('curriculum-domain-filter').value = domainId;
+      renderCurriculum();
+      switchTab('curriculum');
+    }
+
+    // =========================================================
+    // STUDY MODULES & NOTES
+    // =========================================================
+    function renderCurriculum() {
+      const filter = document.getElementById('curriculum-domain-filter').value;
+      const list = document.getElementById('curriculum-list');
+
+      const lessons = filter === 'ALL'
+        ? courseData.lessons
+        : courseData.lessons.filter(l => l.domain === filter);
+
+      if (lessons.length === 0) {
+        list.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-sf-darkCard border border-slate-200 dark:border-sf-darkBorder rounded-3xl p-10 text-center space-y-3">
+            <i class="fa-solid fa-folder-open text-3xl text-slate-400"></i>
+            <h3 class="font-bold text-slate-800 dark:text-white">No study modules in this domain yet</h3>
+            <p class="text-xs text-slate-500">Use Course Builder to author a custom lesson for this domain.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = lessons.map(lesson => {
+        const domain = getDomainMeta(lesson.domain);
+        const isDone = userProgress.completedLessons.includes(lesson.id);
+        const noteText = userProgress.lessonNotes[lesson.id] || '';
+
+        return `
+          <article class="bg-white dark:bg-sf-darkCard border ${isDone ? 'border-emerald-300 dark:border-emerald-800/70' : 'border-slate-200 dark:border-sf-darkBorder'} rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-4 transition">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white" style="background-color: ${domain.color}">
+                  <i class="fa-solid ${domain.icon}"></i> ${domain.shortName} (${domain.weight}%)
+                </span>
+                <button onclick="toggleLessonComplete('${lesson.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isDone ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-sf-cloud hover:text-sf-blue'}">
+                  <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-circle'}"></i>
+                  ${isDone ? 'Completed' : 'Mark Complete'}
+                </button>
+              </div>
+
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHTML(lesson.title)}</h3>
+
+              <div class="space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">High-Yield Exam Takeaways</div>
+                <ul class="space-y-2">
+                  ${lesson.takeaways.map(t => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <i class="fa-solid fa-check text-sf-blue mt-1 shrink-0"></i>
+                      <span>${escapeHTML(t)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <!-- Hands-on Org Exercise Box -->
+              <div class="rounded-2xl bg-sf-cloud/70 dark:bg-sf-blue/10 border border-sf-blue/20 p-3.5">
+                <div class="text-xs font-extrabold text-sf-navy dark:text-sf-sky flex items-center gap-1.5 mb-1">
+                  <i class="fa-solid fa-flask"></i> Hands-On Developer Org Lab
+                </div>
+                <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHTML(lesson.lab)}</p>
+              </div>
+            </div>
+
+            <!-- Personal Study Notes -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Personal Study Notes (Auto-Saved)
+              </label>
+              <textarea
+                rows="2"
+                oninput="saveLessonNote('${lesson.id}', this.value)"
+                placeholder="Jot down mnemonics, governor limits, or org nuances..."
+                class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sf-blue"
+              >${escapeHTML(noteText)}</textarea>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleLessonComplete(lessonId) {
+      const idx = userProgress.completedLessons.indexOf(lessonId);
+      if (idx === -1) {
+        userProgress.completedLessons.push(lessonId);
+        showToast('Lesson marked complete! Readiness updated.', 'success');
+      } else {
+        userProgress.completedLessons.splice(idx, 1);
+      }
+      saveState();
+      renderCurriculum();
+      renderDashboard();
+    }
+
+    function saveLessonNote(lessonId, text) {
+      userProgress.lessonNotes[lessonId] = text;
+      saveState();
+    }
+
+    // =========================================================
+    // PRACTICE EXAM SIMULATOR
+    // =========================================================
+    function startExam(mode) {
+      let pool = [...courseData.questions];
+      if (mode === 'study') {
+        const domainFilter = document.getElementById('study-mode-domain').value;
+        if (domainFilter !== 'ALL') {
+          pool = pool.filter(q => q.domain === domainFilter);
+        }
+      }
+
+      if (pool.length === 0) {
+        showToast('No questions available for the selected domain.', 'warning');
+        return;
+      }
+
+      // Shuffle questions for variety
+      pool.sort(() => Math.random() - 0.5);
+
+      clearInterval(examState.timerInterval);
+      examState = {
+        active: true,
+        mode,
+        questions: pool,
+        currentIndex: 0,
+        answers: {},
+        flagged: {},
+        timerSeconds: 105 * 60,
+        timerInterval: null
+      };
+
+      document.getElementById('exam-lobby').classList.add('hidden');
+      document.getElementById('exam-results').classList.add('hidden');
+      document.getElementById('exam-runner').classList.remove('hidden');
+
+      const badge = document.getElementById('exam-mode-badge');
+      const timerBox = document.getElementById('exam-timer-box');
+
+      if (mode === 'simulation') {
+        badge.textContent = 'Timed Simulation (68% Pass)';
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        startExamTimer();
+      } else {
+        badge.textContent = 'Study Mode (Instant Rationale)';
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+      }
+
+      renderExamQuestion();
+    }
+
+    function startExamTimer() {
+      updateTimerDisplay();
+      examState.timerInterval = setInterval(() => {
+        examState.timerSeconds--;
+        updateTimerDisplay();
+        if (examState.timerSeconds <= 0) {
+          clearInterval(examState.timerInterval);
+          showToast('Time expired! Submitting your exam automatically.', 'warning');
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(examState.timerSeconds / 60);
+      const secs = examState.timerSeconds % 60;
+      document.getElementById('exam-timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function renderExamQuestion() {
+      const q = examState.questions[examState.currentIndex];
+      const domain = getDomainMeta(q.domain);
+      const userAns = examState.answers[q.id];
+      const isFlagged = !!examState.flagged[q.id];
+
+      document.getElementById('exam-progress-label').textContent =
+        `Question ${examState.currentIndex + 1} of ${examState.questions.length}`;
+      document.getElementById('exam-q-domain').textContent = `${domain.name} (${domain.weight}%)`;
+      document.getElementById('exam-q-text').textContent = q.text;
+
+      const flaggedTag = document.getElementById('exam-q-flagged-tag');
+      flaggedTag.classList.toggle('hidden', !isFlagged);
+
+      // Render Question Nav Pills
+      const navPills = document.getElementById('exam-nav-pills');
+      navPills.innerHTML = examState.questions.map((item, idx) => {
+        const answered = examState.answers[item.id] !== undefined;
+        const flagged = !!examState.flagged[item.id];
+        const current = idx === examState.currentIndex;
+
+        let pillClass = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        if (current) pillClass = 'bg-sf-blue text-white ring-2 ring-sf-sky';
+        else if (flagged) pillClass = 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-400';
+        else if (answered) pillClass = 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300';
+
+        return `
+          <button onclick="jumpToExamQuestion(${idx})" class="w-8 h-8 rounded-lg text-xs font-bold transition ${pillClass}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+
+      // Render Options
+      const optionsContainer = document.getElementById('exam-options-container');
+      const letters = ['A', 'B', 'C', 'D'];
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        const isSelected = userAns === idx;
+        const showFeedback = examState.mode === 'study' && userAns !== undefined;
+
+        let cardStyle = 'border-slate-200 dark:border-slate-700 hover:border-sf-blue dark:hover:border-sf-sky bg-slate-50/60 dark:bg-slate-800/40';
+        let badgeStyle = 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+
+        if (showFeedback) {
+          if (idx === q.correct) {
+            cardStyle = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40';
+            badgeStyle = 'bg-emerald-600 text-white';
+          } else if (isSelected && idx !== q.correct) {
+            cardStyle = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40';
+            badgeStyle = 'bg-rose-600 text-white';
+          }
+        } else if (isSelected) {
+          cardStyle = 'border-sf-blue bg-sf-cloud/70 dark:bg-sf-blue/20';
+          badgeStyle = 'bg-sf-blue text-white';
+        }
+
+        return `
+          <button onclick="selectExamOption(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${cardStyle}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeStyle}">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm font-medium text-slate-800 dark:text-slate-100 pt-0.5">${escapeHTML(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Rationale box in Study Mode
+      const rationaleBox = document.getElementById('exam-rationale-box');
+      if (examState.mode === 'study' && userAns !== undefined) {
+        const isCorrect = userAns === q.correct;
+        rationaleBox.classList.remove('hidden');
+        rationaleBox.className = `rounded-2xl p-5 border text-sm space-y-1.5 ${
+          isCorrect
+            ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+            : 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+        }`;
+        rationaleBox.innerHTML = `
+          <div class="font-extrabold flex items-center gap-2">
+            <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-info text-amber-600'}"></i>
+            ${isCorrect ? 'Correct! Great job.' : `Incorrect — Correct Answer: Option ${letters[q.correct]}`}
+          </div>
+          <p class="leading-relaxed text-xs sm:text-sm">${escapeHTML(q.rationale)}</p>
+        `;
+      } else {
+        rationaleBox.classList.add('hidden');
+      }
+
+      document.getElementById('exam-prev-btn').disabled = examState.currentIndex === 0;
+      document.getElementById('exam-next-btn').textContent =
+        examState.currentIndex === examState.questions.length - 1 ? 'Review & Finish' : 'Next';
+    }
+
+    function selectExamOption(optIdx) {
+      const q = examState.questions[examState.currentIndex];
+      examState.answers[q.id] = optIdx;
+      renderExamQuestion();
+    }
+
+    function navigateExam(delta) {
+      const nextIdx = examState.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < examState.questions.length) {
+        examState.currentIndex = nextIdx;
+        renderExamQuestion();
+      } else if (nextIdx >= examState.questions.length) {
+        confirmFinishExam();
+      }
+    }
+
+    function jumpToExamQuestion(idx) {
+      examState.currentIndex = idx;
+      renderExamQuestion();
+    }
+
+    function toggleFlagQuestion() {
+      const q = examState.questions[examState.currentIndex];
+      examState.flagged[q.id] = !examState.flagged[q.id];
+      renderExamQuestion();
+    }
+
+    function confirmFinishExam() {
+      const unanswered = examState.questions.filter(q => examState.answers[q.id] === undefined).length;
+      const msg = unanswered > 0
+        ? `You still have ${unanswered} unanswered question(s). Submit your exam now to view your score report?`
+        : 'Ready to submit your answers and generate your 2026 domain score report?';
+      openConfirmModal('Submit Practice Exam', msg, finishExam);
+    }
+
+    function finishExam() {
+      clearInterval(examState.timerInterval);
+      examState.active = false;
+
+      let correctCount = 0;
+      const domainStats = {};
+
+      examState.questions.forEach(q => {
+        if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
+        domainStats[q.domain].total++;
+
+        if (examState.answers[q.id] === q.correct) {
+          correctCount++;
+          domainStats[q.domain].correct++;
+        }
+      });
+
+      const scorePct = Math.round((correctCount / examState.questions.length) * 100);
+      const passed = scorePct >= 68;
+
+      if (userProgress.bestExamScore === null || scorePct > userProgress.bestExamScore) {
+        userProgress.bestExamScore = scorePct;
+      }
+      saveState();
+      renderDashboard();
+
+      document.getElementById('exam-runner').classList.add('hidden');
+      document.getElementById('exam-results').classList.remove('hidden');
+
+      const statusBadge = document.getElementById('result-status-badge');
+      if (passed) {
+        statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase mb-2 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+        statusBadge.innerHTML = '<i class="fa-solid fa-trophy"></i> PASS (68% Required)';
+      } else {
+        statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase mb-2 bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300';
+        statusBadge.innerHTML = '<i class="fa-solid fa-rotate-right"></i> NEEDS REVIEW (68% Required)';
+      }
+
+      document.getElementById('result-score-big').textContent = `${scorePct}%`;
+      document.getElementById('result-score-big').className = `text-3xl sm:text-4xl font-extrabold ${passed ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('result-summary-text').textContent =
+        `You answered ${correctCount} out of ${examState.questions.length} scenario questions correctly.`;
+
+      // Render Domain Breakdown
+      const breakdownEl = document.getElementById('result-domain-breakdown');
+      breakdownEl.innerHTML = Object.entries(domainStats).map(([domId, st]) => {
+        const meta = getDomainMeta(domId);
+        const pct = Math.round((st.correct / st.total) * 100);
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span class="text-slate-800 dark:text-slate-100">${meta.name}</span>
+              <span class="${pct >= 68 ? 'text-emerald-600' : 'text-amber-600'}">${st.correct}/${st.total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${meta.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Question-by-Question Review
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('result-review-list').innerHTML = examState.questions.map((q, idx) => {
+        const userAns = examState.answers[q.id];
+        const isCorrect = userAns === q.correct;
+        return `
+          <div class="p-4 rounded-2xl border ${isCorrect ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/20'} space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-500">Question ${idx + 1} • ${getDomainMeta(q.domain).shortName}</span>
+              <span class="${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                <i class="fa-solid ${isCorrect ? 'fa-check' : 'fa-xmark'} mr-1"></i> ${isCorrect ? 'Correct' : 'Incorrect'}
+              </span>
+            </div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHTML(q.text)}</p>
+            <div class="text-xs space-y-1">
+              <div>Your Answer: <strong>${userAns !== undefined ? `${letters[userAns]}. ${escapeHTML(q.options[userAns])}` : 'Unanswered'}</strong></div>
+              <div class="text-emerald-700 dark:text-emerald-400">Correct Answer: <strong>${letters[q.correct]}. ${escapeHTML(q.options[q.correct])}</strong></div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
+              <strong>Rationale:</strong> ${escapeHTML(q.rationale)}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetExamToLobby() {
+      clearInterval(examState.timerInterval);
+      document.getElementById('exam-runner').classList.add('hidden');
+      document.getElementById('exam-results').classList.add('hidden');
+      document.getElementById('exam-lobby').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // ACTIVE RECALL FLASHCARDS
+    // =========================================================
+    function filterFlashcards() {
+      const domain = document.getElementById('flashcard-domain-filter').value;
+      filteredFlashcards = domain === 'ALL'
+        ? [...courseData.flashcards]
+        : courseData.flashcards.filter(c => c.domain === domain);
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('rotate-y-180', isCardFlipped);
+
+      if (filteredFlashcards.length === 0) {
+        document.getElementById('flashcard-counter').textContent = '0 Cards';
+        document.getElementById('fc-front-domain').textContent = 'Empty Deck';
+        document.getElementById('fc-front-text').textContent = 'No flashcards in this domain yet. Add some in Course Builder!';
+        document.getElementById('fc-back-text').textContent = 'Switch to Course Builder to create custom flashcards.';
+        return;
+      }
+
+      const card = filteredFlashcards[currentCardIndex];
+      const domain = getDomainMeta(card.domain);
+      const isMastered = userProgress.masteredCards.includes(card.id);
+
+      document.getElementById('flashcard-counter').textContent = `Card ${currentCardIndex + 1} of ${filteredFlashcards.length}`;
+      document.getElementById('fc-front-domain').textContent = `${domain.shortName} (${domain.weight}%)`;
+      document.getElementById('fc-front-text').textContent = card.front;
+      document.getElementById('fc-back-text').innerText = card.back;
+
+      const badge = document.getElementById('fc-mastery-badge');
+      if (isMastered) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+        badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Mastered';
+      } else {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+        badge.innerHTML = '<i class="fa-solid fa-clock mr-1"></i> Needs Review';
+      }
+    }
+
+    function flipFlashcard() {
+      if (filteredFlashcards.length === 0) return;
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+    }
+
+    function nextFlashcard() {
+      if (filteredFlashcards.length === 0) return;
+      isCardFlipped = false;
+      currentCardIndex = (currentCardIndex + 1) % filteredFlashcards.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (filteredFlashcards.length === 0) return;
+      isCardFlipped = false;
+      currentCardIndex = (currentCardIndex - 1 + filteredFlashcards.length) % filteredFlashcards.length;
+      renderFlashcard();
+    }
+
+    function markFlashcard(mastered) {
+      if (filteredFlashcards.length === 0) return;
+      const card = filteredFlashcards[currentCardIndex];
+      const idx = userProgress.masteredCards.indexOf(card.id);
+
+      if (mastered && idx === -1) {
+        userProgress.masteredCards.push(card.id);
+        showToast('Card marked Mastered!', 'success');
+      } else if (!mastered && idx !== -1) {
+        userProgress.masteredCards.splice(idx, 1);
+        showToast('Card queued for review.', 'info');
+      }
+
+      saveState();
+      renderDashboard();
+      nextFlashcard();
+    }
+
+    // =========================================================
+    // COURSE BUILDER STUDIO (AUTHORING + JSON EXPORT/IMPORT)
+    // =========================================================
+    function handleAddLesson(e) {
+      e.preventDefault();
+      const domain = document.getElementById('builder-lesson-domain').value;
+      const title = document.getElementById('builder-lesson-title').value.trim();
+      const takeawaysRaw = document.getElementById('builder-lesson-takeaways').value.trim();
+      const lab = document.getElementById('builder-lesson-lab').value.trim();
+
+      const takeaways = takeawaysRaw.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!title || takeaways.length === 0) return;
+
+      courseData.lessons.unshift({
+        id: 'les_' + Date.now(),
+        domain,
+        title,
+        takeaways,
+        lab
+      });
+
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast('New Study Lesson added to curriculum!', 'success');
+    }
+
+    function handleAddQuestion(e) {
+      e.preventDefault();
+      const domain = document.getElementById('builder-q-domain').value;
+      const text = document.getElementById('builder-q-text').value.trim();
+      const options = [
+        document.getElementById('builder-q-opt0').value.trim(),
+        document.getElementById('builder-q-opt1').value.trim(),
+        document.getElementById('builder-q-opt2').value.trim(),
+        document.getElementById('builder-q-opt3').value.trim()
+      ];
+      const correct = parseInt(document.getElementById('builder-q-correct').value, 10);
+      const rationale = document.getElementById('builder-q-rationale').value.trim();
+
+      courseData.questions.unshift({
+        id: 'q_' + Date.now(),
+        domain,
+        text,
+        options,
+        correct,
+        rationale
+      });
+
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast('New Practice Question added to exam bank!', 'success');
+    }
+
+    function handleAddFlashcard(e) {
+      e.preventDefault();
+      const domain = document.getElementById('builder-fc-domain').value;
+      const front = document.getElementById('builder-fc-front').value.trim();
+      const back = document.getElementById('builder-fc-back').value.trim();
+
+      courseData.flashcards.unshift({
+        id: 'fc_' + Date.now(),
+        domain,
+        front,
+        back
+      });
+
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast('New Flashcard added to deck!', 'success');
+    }
+
+    function renderBuilderInventory() {
+      const container = document.getElementById('builder-inventory-list');
+      const totalItems = courseData.lessons.length + courseData.questions.length + courseData.flashcards.length;
+      document.getElementById('inventory-count-badge').textContent = `${totalItems} Total Items`;
+
+      const rows = [
+        ...courseData.lessons.map(l => ({ type: 'Lesson', id: l.id, domain: l.domain, label: l.title })),
+        ...courseData.questions.map(q => ({ type: 'Question', id: q.id, domain: q.domain, label: q.text })),
+        ...courseData.flashcards.map(c => ({ type: 'Flashcard', id: c.id, domain: c.domain, label: c.front }))
+      ];
+
+      container.innerHTML = rows.map(item => {
+        const dom = getDomainMeta(item.domain);
+        const typeColor = item.type === 'Lesson'
+          ? 'bg-blue-100 text-sf-blue dark:bg-blue-950 dark:text-sky-300'
+          : item.type === 'Question'
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+          : 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300';
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${typeColor}">${item.type}</span>
+              <span class="text-xs font-semibold text-slate-400 shrink-0 hidden sm:inline">[${dom.shortName}]</span>
+              <span class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHTML(item.label)}</span>
+            </div>
+            <button onclick="deleteCourseItem('${item.type}', '${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition shrink-0" title="Delete item">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteCourseItem(type, id) {
+      if (type === 'Lesson') {
+        courseData.lessons = courseData.lessons.filter(l => l.id !== id);
+      } else if (type === 'Question') {
+        courseData.questions = courseData.questions.filter(q => q.id !== id);
+      } else if (type === 'Flashcard') {
+        courseData.flashcards = courseData.flashcards.filter(c => c.id !== id);
+      }
+      saveState();
+      renderAll();
+      showToast(`${type} deleted from curriculum.`, 'info');
+    }
+
+    function exportCourseJSON() {
+      const payload = {
+        platform: 'TrailForge Salesforce Admin 2026',
+        exportedAt: new Date().toISOString(),
+        courseData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `salesforce-admin-2026-course-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Course curriculum exported as JSON!', 'success');
+    }
+
+    function importCourseJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.courseData || parsed;
+          if (!Array.isArray(imported.lessons) || !Array.isArray(imported.questions) || !Array.isArray(imported.flashcards)) {
+            throw new Error('Invalid schema');
+          }
+          courseData = imported;
+          saveState();
+          renderAll();
+          showToast('Custom course JSON imported successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON file structure. Please upload a valid TrailForge course file.', 'warning');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreDefaultCoursePrompt() {
+      openConfirmModal(
+        'Restore Default 2026 Curriculum',
+        'This will replace any custom lessons, questions, or flashcards with the official 2026 Salesforce Admin default dataset. Continue?',
+        () => {
+          courseData = structuredClone(DEFAULT_COURSE_DATA);
+          saveState();
+          renderAll();
+          showToast('Default 2026 curriculum restored.', 'info');
+        }
+      );
+    }
+
+    function resetProgressPrompt() {
+      openConfirmModal(
+        'Reset Study Progress',
+        'Clear all completed lessons, mastered flashcard badges, and mock exam high scores? Your custom Course Builder content will remain intact.',
+        () => {
+          userProgress = {
+            completedLessons: [],
+            lessonNotes: {},
+            masteredCards: [],
+            bestExamScore: null,
+            domainExamAccuracy: {}
+          };
+          saveState();
+          renderAll();
+          showToast('Study progress reset to 0%.', 'info');
+        }
+      );
+    }
+
+    // =========================================================
+    // UI HELPERS: TOASTS, CONFIRM MODAL & HTML SANITIZER
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-sf-navy text-white'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirm-cancel-btn').onclick = close;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    function escapeHTML(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
